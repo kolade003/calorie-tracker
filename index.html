@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Track your daily calories and macronutrients with this beautiful, privacy-first calorie tracker. All data stays in your browser.">
+  <!-- TODO(security): In production, set CSP via HTTP header for stronger enforcement. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'; object-src 'none'; frame-ancestors 'none';">
+  <meta http-equiv="X-Frame-Options" content="DENY">
+  <title>NutriFlow — Calorie &amp; Macro Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container" id="app">
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="app-header__logo">
+        <div class="app-header__icon" aria-hidden="true">🔥</div>
+        <h1 class="app-header__title">NutriFlow</h1>
+      </div>
+      <p class="app-header__subtitle">Track your nutrition. Fuel your goals.</p>
+      <div class="app-header__date" id="current-date" aria-label="Current date"></div>
+    </header>
+
+    <!-- Summary Stats -->
+    <section class="dashboard__summary card" aria-label="Daily nutrition summary">
+      <div class="stats-grid" id="stats-grid">
+        <!-- Stats populated by JS -->
+      </div>
+    </section>
+
+    <!-- Main Dashboard -->
+    <div class="dashboard">
+
+      <!-- Calorie Ring + Macros -->
+      <section class="card" aria-label="Calorie progress ring">
+        <div class="card__header">
+          <h2 class="card__title">
+            <span class="card__title-icon" aria-hidden="true">📊</span>
+            Daily Progress
+          </h2>
+          <button class="btn btn--ghost" id="btn-set-goals" type="button">⚙ Goals</button>
+        </div>
+        <div class="calorie-ring-container">
+          <div class="calorie-ring" id="calorie-ring">
+            <!-- SVG ring built by JS using DOMParser for safe insertion -->
+          </div>
+          <p class="calorie-ring__remaining" id="ring-remaining"></p>
+        </div>
+        <div class="macro-bars" id="macro-bars">
+          <!-- Macro bars populated by JS -->
+        </div>
+      </section>
+
+      <!-- Add Meal Form -->
+      <section class="card" aria-label="Add a meal">
+        <div class="card__header">
+          <h2 class="card__title">
+            <span class="card__title-icon" aria-hidden="true">➕</span>
+            Add Meal
+          </h2>
+        </div>
+        <form class="add-meal-form" id="add-meal-form" autocomplete="off">
+          <div class="form-group form-group--full">
+            <label class="form-label" for="meal-name">Meal Name</label>
+            <input class="form-input" type="text" id="meal-name" placeholder="e.g. Grilled Chicken Salad" required maxlength="100">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="meal-calories">Calories</label>
+              <input class="form-input" type="number" id="meal-calories" placeholder="0" required min="0" max="9999" step="1">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="meal-type">Meal Type</label>
+              <select class="form-select" id="meal-type">
+                <option value="breakfast">🌅 Breakfast</option>
+                <option value="lunch">☀️ Lunch</option>
+                <option value="dinner">🌙 Dinner</option>
+                <option value="snack">🍎 Snack</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="meal-protein">Protein (g)</label>
+              <input class="form-input" type="number" id="meal-protein" placeholder="0" min="0" max="999" step="0.1">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="meal-carbs">Carbs (g)</label>
+              <input class="form-input" type="number" id="meal-carbs" placeholder="0" min="0" max="999" step="0.1">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="meal-fat">Fat (g)</label>
+              <input class="form-input" type="number" id="meal-fat" placeholder="0" min="0" max="999" step="0.1">
+            </div>
+            <div class="form-group" style="display: flex; align-items: flex-end;">
+              <button class="btn btn--primary" type="submit" id="btn-add-meal" style="width: 100%;">
+                🔥 Add Meal
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Quick Add Presets -->
+        <div style="margin-top: var(--space-lg);">
+          <p class="form-label" style="margin-bottom: var(--space-sm);">Quick Add</p>
+          <div class="presets-grid" id="presets-grid">
+            <!-- Presets populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Meal Log -->
+      <section class="card meal-log" aria-label="Today's meal log">
+        <div class="card__header">
+          <h2 class="card__title">
+            <span class="card__title-icon" aria-hidden="true">📋</span>
+            Today's Log
+          </h2>
+          <div class="meal-log__filters" id="meal-filters">
+            <!-- Filter chips populated by JS -->
+          </div>
+        </div>
+        <div class="meal-list" id="meal-list">
+          <!-- Meals populated by JS -->
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Goals Modal -->
+  <div class="modal-overlay" id="goals-modal" role="dialog" aria-labelledby="goals-modal-title" aria-modal="true">
+    <div class="modal">
+      <h2 class="modal__title" id="goals-modal-title">🎯 Set Daily Goals</h2>
+      <form id="goals-form" class="add-meal-form">
+        <div class="form-group">
+          <label class="form-label" for="goal-calories">Calorie Goal</label>
+          <input class="form-input" type="number" id="goal-calories" min="500" max="10000" step="50" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="goal-protein">Protein Goal (g)</label>
+          <input class="form-input" type="number" id="goal-protein" min="10" max="500" step="5" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="goal-carbs">Carbs Goal (g)</label>
+          <input class="form-input" type="number" id="goal-carbs" min="10" max="800" step="5" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="goal-fat">Fat Goal (g)</label>
+          <input class="form-input" type="number" id="goal-fat" min="10" max="300" step="5" required>
+        </div>
+        <div class="modal__actions">
+          <button class="btn btn--ghost" type="button" id="btn-cancel-goals">Cancel</button>
+          <button class="btn btn--primary" type="submit" id="btn-save-goals">Save Goals</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
